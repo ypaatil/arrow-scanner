@@ -1,0 +1,39 @@
+# 1-HOUR list: an email for every arrow on the 1-hour chart.
+# One Yahoo Finance symbol per line. Lines starting with # are ignored.
+
+# ---- Gold ----
+XAUUSD=X       # Gold spot
+
+# ---- Forex: 15 pairs (7 majors + 8 popular crosses) ----
+EURUSD=X
+USDJPY=X
+GBPUSD=X
+USDCHF=X
+AUDUSD=X
+USDCAD=X
+NZDUSD=X
+EURGBP=X
+EURJPY=X
+GBPJPY=X
+AUDJPY=X
+CHFJPY=X
+EURAUD=X
+EURCHF=X
+CADJPY=X
+
+# ---- Crypto: 15 coins (stablecoins USDT and USDC left out; ranks 11 to 15 are approximate) ----
+BTC-USD        # Bitcoin
+ETH-USD        # Ethereum
+BNB-USD        # BNB
+XRP-USD        # XRP
+SOL-USD        # Solana
+TRX-USD        # TRON
+HYPE32196-USD  # Hyperliquid (Yahoo's odd name; if the status email says NO DATA, delete this line)
+ZEC-USD        # Zcash
+DOGE-USD       # Dogecoin
+XMR-USD        # Monero
+ADA-USD        # Cardano
+LINK-USD       # Chainlink
+XLM-USD        # Stellar
+BCH-USD        # Bitcoin Cash
+LTC-USD        # Litecoin
