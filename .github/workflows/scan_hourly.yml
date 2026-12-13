@@ -1,0 +1,50 @@
+name: Hourly arrow scanner (gold, forex, crypto)
+
+on:
+  schedule:
+    # Twice every hour (UTC), a few minutes after each 1-hour candle closes.
+    # The second run catches anything GitHub skipped or started late. Duplicates are never emailed.
+    - cron: "7,37 * * * *"
+  workflow_dispatch:
+    inputs:
+      test:
+        description: "Send a test email only (with a status report)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: hourly-scanner
+  cancel-in-progress: false
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Run scanner
+        run: python scanner.py ${{ inputs.test && '--test' || '' }}
+        env:
+          GMAIL_USER: ${{ secrets.GMAIL_USER }}
+          GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          SYMBOLS_FILE: hourly_symbols.txt
+          STATE_FILE: state_1h.json
+          TIMEFRAME: "1h"            # scan the 1-hour chart
+          ARROWS_IN_ROW: "1"         # 1 = an email for every arrow
+          DAILY_FILTER: "0"          # 0 = ignore the daily arrow
+          LOOKBACK_BARS: "2"         # newest 2 hourly candles (GitHub can start runs late)
+          ALERT_PREFIX: "1H arrow alert"
+          WORKERS: "5"
+      - name: Save state (prevents duplicate emails)
+        run: |
+          git config user.name "scanner-bot"
+          git config user.email "scanner-bot@users.noreply.github.com"
+          git add state_1h.json || true
+          git diff --cached --quiet || (git commit -m "update hourly state" && git pull --rebase && git push)
